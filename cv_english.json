@@ -269,6 +269,12 @@
   ],
   "certificates": [
     {
+      "name": "Certified Partner Specialist Gemini Enterprise Agent Development",
+      "date": "2026",
+      "issuer": "Google",
+      "url": "https://www.credly.com/badges/5d85d9af-4def-4a84-9806-f644a7959686/public_url"
+    },
+    {
       "name": "Build Infrastructure with Terraform on Google Cloud",
       "date": "2026",
       "issuer": "Google",
