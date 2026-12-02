@@ -1,3 +1,131 @@
 @import "tailwindcss";
 
 @variant dark (&:where(.dark, .dark *));
+
+/* ---------- Theme transition (View Transitions API) ---------- */
+/* The new snapshot is revealed with a soft-edged circle animated from DarkMode.jsx */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+/* Animated radius of the reveal; registered so it can be interpolated */
+@property --vt-r {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
+  /* Circle with a soft gradient edge that grows from the toggle button */
+  mask-image: radial-gradient(
+    circle at var(--vt-x, 50%) var(--vt-y, 50%),
+    #000 max(0px, calc(var(--vt-r) - 120px)),
+    transparent var(--vt-r)
+  );
+}
+
+/* ---------- Preference buttons ---------- */
+.pref-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  min-width: 36px;
+  padding: 0 8px;
+  border-radius: 9999px;
+  border: 1px solid rgb(15 23 42 / 0.12);
+  background: rgb(255 255 255 / 0.7);
+  color: #0f172a;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s, transform 0.15s;
+}
+
+.pref-button:hover {
+  background: rgb(15 23 42 / 0.06);
+  border-color: rgb(15 23 42 / 0.25);
+}
+
+.pref-button:active {
+  transform: scale(0.94);
+}
+
+.pref-button:focus-visible {
+  outline: 2px solid #f59e0b;
+  outline-offset: 2px;
+}
+
+.dark .pref-button {
+  border-color: rgb(255 255 255 / 0.14);
+  background: rgb(15 23 42 / 0.6);
+  color: #e2e8f0;
+}
+
+.dark .pref-button:hover {
+  background: rgb(255 255 255 / 0.08);
+  border-color: rgb(255 255 255 / 0.3);
+}
+
+.lang-toggle span {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+/* Sun ⇄ moon morph */
+.theme-toggle svg {
+  overflow: visible;
+}
+
+.theme-toggle__core {
+  r: 9px;
+  transition: r 0.5s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.theme-toggle__cutout {
+  transition: transform 0.5s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.theme-toggle__rays {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.5);
+  transform-origin: 12px 12px;
+  transition: transform 0.5s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.3s ease;
+}
+
+/* Dark mode active: show the sun (click to go light) */
+.theme-toggle[data-dark="true"] {
+  color: #fbbf24;
+}
+
+.theme-toggle[data-dark="true"] .theme-toggle__core {
+  r: 5px;
+}
+
+.theme-toggle[data-dark="true"] .theme-toggle__cutout {
+  transform: translate(10px, -10px);
+}
+
+.theme-toggle[data-dark="true"] .theme-toggle__rays {
+  opacity: 1;
+  transform: rotate(0) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pref-button,
+  .theme-toggle svg,
+  .theme-toggle__core,
+  .theme-toggle__cutout,
+  .theme-toggle__rays {
+    transition: none;
+  }
+}

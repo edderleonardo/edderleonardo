@@ -35,10 +35,14 @@ const ogImage = siteUrl + "/og-image.png";
   <head>
     <meta charset="UTF-8" />
     <script is:inline>
-      const darkMode = localStorage.getItem("darkMode");
-      if (darkMode === null || darkMode === "true") {
-        document.documentElement.classList.add("dark");
-      }
+      (function () {
+        // Manual choice wins; otherwise pick by the visitor's local time
+        const saved = localStorage.getItem("theme");
+        const hour = new Date().getHours();
+        const isNight = hour < 7 || hour >= 19;
+        const dark = saved ? saved === "dark" : isNight;
+        document.documentElement.classList.toggle("dark", dark);
+      })();
     </script>
     <style>
       html.dark body { background-color: #0f172a; }
