@@ -5,31 +5,41 @@ export const LanguagePicker = () => {
 
   useEffect(() => {
     // Detect language from URL path
-    const isSpanish = window.location.pathname.startsWith("/es");
-    setLanguage(isSpanish ? "es" : "en");
+    setLanguage(window.location.pathname.startsWith("/es") ? "es" : "en");
   }, []);
 
   const handleLanguageChange = () => {
-    const isSpanish = window.location.pathname.startsWith("/es");
-
-    if (isSpanish) {
-      // Go to English (root)
-      window.location.href = "/";
-    } else {
-      // Go to Spanish
-      window.location.href = "/es/";
-    }
+    window.location.href = window.location.pathname.startsWith("/es") ? "/" : "/es/";
   };
 
-  const buttonStyle = {
-    fontSize: "24px",
-  };
+  // Show the language you will switch to
+  const target = language === "en" ? "ES" : "EN";
+  const label = language === "en" ? "Cambiar a español" : "Switch to English";
 
   return (
-    <div>
-      <button onClick={handleLanguageChange} style={buttonStyle} title={language === "en" ? "Cambiar a español" : "Switch to English"}>
-        {language === "en" ? "🇲🇽" : "🇺🇸"}
-      </button>
-    </div>
+    <button
+      type="button"
+      onClick={handleLanguageChange}
+      className="pref-button lang-toggle"
+      title={label}
+      aria-label={label}
+    >
+      <svg
+        viewBox="0 0 24 24"
+        width="18"
+        height="18"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="12" cy="12" r="9" />
+        <path d="M3 12h18" />
+        <path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18" />
+      </svg>
+      <span>{target}</span>
+    </button>
   );
 };
