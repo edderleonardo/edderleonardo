@@ -1,7 +1,7 @@
 {
   "basics": {
     "name": "Edder Ramírez",
-    "label": "Senior Software Engineer | AI & Python | GDG Organizer",
+    "label": "Senior Software Engineer | AI & Python",
     "image": "/me.webp",
     "email": "edderleonardo@gmail.com",
     "phone": "",
@@ -43,8 +43,8 @@
       "highlights": [
         "Diseñé y construí sistemas RAG (Retrieval-Augmented Generation) con LlamaIndex, Vertex AI y PostgreSQL + pgvector para búsqueda semántica con streaming en tiempo real (SSE)",
         "Construí asistentes de IA multi-agente con Google ADK y Gemini, orquestados mediante SequentialAgent con más de 8 FunctionTools asíncronas, gestión de estado compartido (ToolContext), instrucciones dinámicas y persistencia de sesiones en PostgreSQL con dashboards de administración para monitoreo de sesiones",
-        "Para el asistente de IA de un vivero, construí de punta a punta las funciones basadas en ubicación: validación de códigos postales y geocodificación con caché y fallbacks, consulta de zonas de rusticidad USDA con ranking de productos según la zona, un localizador de tiendas con distancia y estado abierto/cerrado en tiempo real, y un sub-agente de sugerencias guiadas; también colaboré en el rediseño de la interfaz del chat en React",
-        "Diseñé un pipeline ETL que integra datos de Microsoft Business Central (ERP) y Shopify en un catálogo unificado para un asistente de IA de un vivero: reglas de fuente de verdad por campo, limpieza y normalización canónica, cargas incrementales e idempotentes (UPSERT), y procesamiento por lotes en 3 fases que redujo las consultas de ~100 por producto a ~35 por lote. Implementé detección de cambios por hash de contenido para regenerar embeddings en Vertex AI solo cuando el contenido semántico cambia, procesados como jobs en segundo plano",
+        "Para el asistente de IA de un cliente, construí de punta a punta las funciones basadas en ubicación: validación de códigos postales y geocodificación con caché y fallbacks, consulta de zonas de rusticidad USDA con ranking de productos según la zona, un localizador de tiendas con distancia y estado abierto/cerrado en tiempo real, y un sub-agente de sugerencias guiadas; también colaboré en el rediseño de la interfaz del chat en React",
+        "Diseñé un pipeline ETL que integra datos de Microsoft Business Central (ERP) y Shopify en un catálogo unificado para un asistente de IA de un cliente: reglas de fuente de verdad por campo, limpieza y normalización canónica, cargas incrementales e idempotentes (UPSERT), y procesamiento por lotes en 3 fases que redujo las consultas de ~100 por producto a ~35 por lote. Implementé detección de cambios por hash de contenido para regenerar embeddings en Vertex AI solo cuando el contenido semántico cambia, procesados como jobs en segundo plano",
         "Reforcé el comportamiento de los agentes en producción: guardrails de negocio y cumplimiento en las instrucciones (avisos de patentes y marcas, temas restringidos, productos descontinuados), corrección de contenido repetido tras llamadas a herramientas y de problemas de concurrencia async (herramientas no bloqueantes, inicialización de singletons protegida con locks)",
         "Construí búsqueda visual de productos para e-commerce: empecé con Google Vision API Product Search y similitud vectorial (pgvector, Weaviate) para clientes de joyería, y después lideré la migración de una app de búsqueda visual para Shopify a embeddings multimodales de Gemini en Vertex AI con pgvector, incluyendo sincronización incremental de imágenes desde Shopify",
         "Construí el backend de una plataforma de asistentes de IA para marcas: API con control de acceso por roles (site admins, brand admins, beta users), onboarding y offboarding automatizado de marcas con gestión de permisos en Google Drive, publicación de la base de conocimiento de sandbox a producción con seguimiento de progreso en tiempo real, y analítica de uso con reportes CSV/JSON",
@@ -276,15 +276,16 @@
   ],
   "certificates": [
     {
+      "name": "Certified Partner Specialist Gemini Enterprise Deployment",
+      "date": "2026",
+      "issuer": "Google",
+      "url": "https://www.credly.com/badges/3992e0f3-8396-4d04-99ff-f9b718457930/public_url"
+    },
+    {
       "name": "Certified Partner Specialist Gemini Enterprise Agent Development",
       "date": "2026",
       "issuer": "Google",
       "url": "https://www.credly.com/badges/5d85d9af-4def-4a84-9806-f644a7959686/public_url"
-    },
-    {
-      "name": "Certified Partner Specialist Gemini Enterprise Deployment",
-      "date": "2026",
-      "issuer": "Google"
     },
     {
       "name": "Claude Certified Developer - Foundations",
