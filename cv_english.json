@@ -1,7 +1,7 @@
 {
   "basics": {
     "name": "Edder Ramírez",
-    "label": "Software Engineer | AI & Python | GDG Organizer",
+    "label": "Senior Software Engineer | AI & Python",
     "image": "/me.webp",
     "email": "edderleonardo@gmail.com",
     "phone": "",
@@ -35,20 +35,24 @@
   "work": [
     {
       "name": "IM Digital",
-      "position": "Python Software Engineer (AI & Data)",
+      "position": "Senior Python Software Engineer (AI & Data)",
       "url": "https://www.imdigital.com/",
       "startDate": "2024",
       "endDate": "Currently working",
       "summary": "I integrate LLMs (Gemini on Vertex AI) into real e-commerce products and build the data pipelines that feed them: from semantic search and visual product discovery to multi-agent assistants with Google ADK.",
       "highlights": [
         "Designed and built RAG (Retrieval-Augmented Generation) systems with LlamaIndex, Vertex AI, and PostgreSQL + pgvector for semantic search with real-time streaming (SSE)",
-        "Built an AI-powered product tagging proof of concept for a beauty brand on Shopify: a FastAPI backend receives product webhooks and processes them in the background, detects changes against PostgreSQL to skip unnecessary model calls, and uses Gemini Vision (Vertex AI) to suggest tags from images and descriptions. It also generates accessible ALT text for all of a product's images in a single multimodal call. Tags and their status are stored in Shopify metafields, and an embedded Shopify app (React Router + Polaris) lets operators review, edit, and approve them before they're applied via the GraphQL Admin API (human-in-the-loop)",
-        "Developed visual product search APIs using Google Vision AI and vector similarity (pgvector, Weaviate) for e-commerce clients in the jewelry industry",
         "Built multi-agent AI assistants with Google ADK and Gemini, orchestrated via SequentialAgent with 8+ async FunctionTools, shared state management (ToolContext), dynamic instructions, and PostgreSQL-backed session persistence with admin dashboards for session monitoring",
-        "Designed an ETL pipeline that merges Microsoft Business Central (ERP) and Shopify data into a unified catalog for a plant nursery's AI assistant: per-field source-of-truth rules, canonical cleaning and normalization, incremental and idempotent loads (UPSERT), and a 3-phase batch processor that cut database queries from ~100 per product to ~35 per batch. Implemented content-hash change detection to regenerate Vertex AI embeddings only when semantic content changes, run as background jobs",
-        "Containerized and deployed microservices to Google Cloud Run with Docker multi-stage builds, Cloud SQL, and Cloud Storage"
+        "For a client's AI assistant, built location-aware features end to end: ZIP validation and geocoding with caching and fallbacks, USDA hardiness zone lookup with zone-aware product ranking, a store locator with distance and real-time open/closed status, and a guided quick-suggestions sub-agent; also contributed to the React chat UI redesign",
+        "Designed an ETL pipeline that merges Microsoft Business Central (ERP) and Shopify data into a unified catalog for a client's AI assistant: per-field source-of-truth rules, canonical cleaning and normalization, incremental and idempotent loads (UPSERT), and a 3-phase batch processor that cut database queries from ~100 per product to ~35 per batch. Implemented content-hash change detection to regenerate Vertex AI embeddings only when semantic content changes, run as background jobs",
+        "Hardened agent behavior in production: business and compliance guardrails in agent instructions (patent/trademark disclaimers, restricted topics, discontinued products), fixes for repeated content after tool calls, and async concurrency fixes (non-blocking tools, lock-guarded singleton initialization)",
+        "Built visual product search for e-commerce: started with Google Vision API Product Search and vector similarity (pgvector, Weaviate) for jewelry clients, then led the migration of a Shopify visual search app to Vertex AI Gemini multimodal embeddings with pgvector, including incremental image sync from Shopify",
+        "Built the backend for a brand AI assistant platform: role-based API (site admins, brand admins, beta users), automated brand onboarding/offboarding with Google Drive permission management, sandbox-to-production knowledge base publishing with real-time progress tracking, and usage analytics with CSV/JSON reports",
+        "Built an AI-powered product tagging proof of concept for a beauty brand on Shopify: a FastAPI backend receives product webhooks and processes them in the background, detects changes against PostgreSQL to skip unnecessary model calls, and uses Gemini Vision (Vertex AI) to suggest tags from images and descriptions. It also generates accessible ALT text for all of a product's images in a single multimodal call. Tags and their status are stored in Shopify metafields, and an embedded Shopify app (React Router + Polaris) lets operators review, edit, and approve them before they're applied via the GraphQL Admin API (human-in-the-loop)",
+        "Built GCP infrastructure as code with Terraform (Cloud Run, Cloud SQL, Cloud Storage, Secret Manager, least-privilege IAM) and automated CI/CD with Cloud Build and GitHub; containerized services with Docker multi-stage builds"
       ],
       "skills": [
+        "Cloud Build",
         "Cloud Run",
         "Data Pipelines",
         "Docker",
@@ -67,7 +71,9 @@
         "Python",
         "RAG",
         "React",
+        "Secret Manager",
         "Shopify API",
+        "Terraform",
         "Vertex AI",
         "Webhooks"
       ]
@@ -269,6 +275,24 @@
   ],
   "certificates": [
     {
+      "name": "Certified Partner Specialist Gemini Enterprise Deployment",
+      "date": "2026",
+      "issuer": "Google",
+      "url": "https://www.credly.com/badges/3992e0f3-8396-4d04-99ff-f9b718457930/public_url"
+    },
+    {
+      "name": "Certified Partner Specialist Gemini Enterprise Agent Development",
+      "date": "2026",
+      "issuer": "Google",
+      "url": "https://www.credly.com/badges/5d85d9af-4def-4a84-9806-f644a7959686/public_url"
+    },
+    {
+      "name": "Claude Certified Developer - Foundations",
+      "date": "2026",
+      "issuer": "Anthropic",
+      "url": "https://www.credly.com/badges/1b1072eb-0507-4492-a3e9-fcb985b4c342/linked_in_profile"
+    },
+    {
       "name": "Build Infrastructure with Terraform on Google Cloud",
       "date": "2026",
       "issuer": "Google",
@@ -309,12 +333,6 @@
       "date": "2026",
       "issuer": "Google",
       "url": "https://www.credly.com/badges/08a1184d-7083-4031-b39c-e584105780b6/public_url"
-    },
-    {
-      "name": "Claude Certified Developer - Foundations",
-      "date": "2026",
-      "issuer": "Anthropic",
-      "url": "https://www.credly.com/badges/1b1072eb-0507-4492-a3e9-fcb985b4c342/linked_in_profile"
     },
     {
       "name": "Building with the Claude API",
@@ -575,6 +593,26 @@
       "name": "Google Cloud",
       "level": "Advanced",
       "keywords": ["Cloud", "GCP", "Infrastructure", "Backend"]
+    },
+    {
+      "name": "Terraform",
+      "level": "Advanced",
+      "keywords": ["Cloud", "Infrastructure as Code", "DevOps"]
+    },
+    {
+      "name": "Vertex AI",
+      "level": "Advanced",
+      "keywords": ["AI", "LLM", "Gemini", "Google Cloud"]
+    },
+    {
+      "name": "Docker",
+      "level": "Advanced",
+      "keywords": ["Containers", "DevOps", "Cloud Run"]
+    },
+    {
+      "name": "pgvector",
+      "level": "Advanced",
+      "keywords": ["AI", "Vector Search", "PostgreSQL", "RAG"]
     }
   ],
   "languages": [
