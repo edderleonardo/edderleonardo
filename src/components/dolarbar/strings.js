@@ -1,9 +1,11 @@
 export const VERSION = "0.1.1";
-export const DOWNLOAD_URL = `/dolarbar/DolarBar-${VERSION}.zip`;
 
 // Tip page, e.g. "https://buymeacoffee.com/usuario". While empty, the beer button is not rendered.
 export const DONATE_URL = "";
-export const REPO_URL = "https://github.com/edderleonardo/DolarBar";
+export const REPO_URL = "https://github.com/edderleonardo/dolarBar";
+// Served by GitHub Releases, which counts downloads. LOCAL_ZIP is the same file, read for its hash.
+export const DOWNLOAD_URL = `${REPO_URL}/releases/download/v${VERSION}/DolarBar-${VERSION}.zip`;
+export const LOCAL_ZIP = `public/dolarbar/DolarBar-${VERSION}.zip`;
 export const CONTACT_EMAIL = "hola@edderleonardo.dev";
 
 export const strings = {

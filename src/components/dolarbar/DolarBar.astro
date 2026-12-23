@@ -5,12 +5,12 @@ import ProductLayout from "@/layouts/ProductLayout.astro";
 import { DarkMode } from "@/components/DarkMode.jsx";
 import { getCVData } from "@/utils/i18n.js";
 import Panel from "./Panel.astro";
-import { strings as s, VERSION, DOWNLOAD_URL, DONATE_URL, REPO_URL, CONTACT_EMAIL } from "./strings.js";
+import { strings as s, VERSION, DOWNLOAD_URL, LOCAL_ZIP, DONATE_URL, REPO_URL, CONTACT_EMAIL } from "./strings.js";
 
 const { name } = (await getCVData("es")).basics;
 const tokenUrl = "https://www.banxico.org.mx/SieAPIRest/service/v1/token";
-// Computed from the file being served, so the page cannot show a stale hash
-const sha256 = createHash("sha256").update(readFileSync(`public${DOWNLOAD_URL}`)).digest("hex");
+// Computed from our copy of the release file, so the page cannot show a stale hash
+const sha256 = createHash("sha256").update(readFileSync(LOCAL_ZIP)).digest("hex");
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -67,7 +67,7 @@ const hit = ticks.find((k) => k.kind === "hit")!.at;
         <h1>{s.headline}</h1>
         <p class="lead">{s.lead}</p>
         <div class="ctas">
-          <a class="btn btn-primary" href={DOWNLOAD_URL} download>
+          <a class="btn btn-primary" href={DOWNLOAD_URL}>
             {s.download}
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14" /></svg>
           </a>
