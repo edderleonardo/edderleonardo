@@ -5,9 +5,9 @@ import ProductLayout from "@/layouts/ProductLayout.astro";
 import { DarkMode } from "@/components/DarkMode.jsx";
 import { getCVData } from "@/utils/i18n.js";
 import Panel from "./Panel.astro";
-import { strings as s, VERSION, DOWNLOAD_URL, DONATE_URL } from "./strings.js";
+import { strings as s, VERSION, DOWNLOAD_URL, DONATE_URL, CONTACT_EMAIL } from "./strings.js";
 
-const { name, email } = (await getCVData("es")).basics;
+const { name } = (await getCVData("es")).basics;
 const tokenUrl = "https://www.banxico.org.mx/SieAPIRest/service/v1/token";
 // Computed from the file being served, so the page cannot show a stale hash
 const sha256 = createHash("sha256").update(readFileSync(`public${DOWNLOAD_URL}`)).digest("hex");
@@ -148,7 +148,7 @@ const hit = ticks.find((k) => k.kind === "hit")!.at;
             {s.beer}
           </a>
         )}
-        <a class="btn btn-ghost" href={`mailto:${email}?subject=DolarBar`}>{s.write}</a>
+        <a class="btn btn-ghost" href={`mailto:${CONTACT_EMAIL}?subject=DolarBar`}>{s.write}</a>
       </div>
     </div>
     <div class="base">

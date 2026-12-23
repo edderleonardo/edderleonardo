@@ -3,6 +3,7 @@ export const DOWNLOAD_URL = `/dolarbar/DolarBar-${VERSION}.zip`;
 
 // Tip page, e.g. "https://buymeacoffee.com/usuario". While empty, the beer button is not rendered.
 export const DONATE_URL = "";
+export const CONTACT_EMAIL = "hola@edderleonardo.dev";
 
 export const strings = {
   title: "DolarBar: el dólar en tu barra de menú",
