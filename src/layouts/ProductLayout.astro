@@ -1,0 +1,54 @@
+---
+import "../styles/product.css";
+
+// Head for standalone product pages. Layout.astro describes the person (CV
+// metadata, photo preload); this one describes a single product.
+interface Props {
+  lang: string;
+  title: string;
+  description: string;
+  image: string;
+  icon: string;
+  /** Absolute path of the page, e.g. "/dolarbar/" */
+  path: string;
+  jsonLd?: Record<string, unknown>;
+}
+
+const { lang, title, description, image, icon, path, jsonLd } = Astro.props;
+const siteUrl = "https://edderleonardo.dev";
+const url = siteUrl + path;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <script is:inline>
+      (function () {
+        const saved = localStorage.getItem("theme");
+        const hour = new Date().getHours();
+        const isNight = hour < 7 || hour >= 19;
+        const dark = saved ? saved === "dark" : isNight;
+        document.documentElement.classList.toggle("dark", dark);
+      })();
+    </script>
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/png" href={icon} />
+    <link rel="canonical" href={url} />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/google-sans.woff2" crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={url} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={siteUrl + image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, "\\u003c")} />}
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

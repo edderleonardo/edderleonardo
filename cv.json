@@ -737,6 +737,18 @@
       "description": "Plataforma en la nube para la gestión de consultorios médicos en México: expediente clínico, agenda de citas, generación de recetas y documentos en PDF con envío por WhatsApp, y plantillas por especialidad (Medicina General, Ginecología, Pediatría).",
       "highlights": ["React", "Next.js", "FastAPI", "Docker"],
       "url": "https://sarasalud.com.mx/"
+    },
+    {
+      "name": "DolarBar",
+      "isActive": true,
+      "description": "App nativa de macOS que muestra el tipo de cambio FIX de Banxico en la barra de menú, con conversor USD/MXN, alertas por umbral y modo sin conexión. Construida en Swift 6 y SwiftUI, sin dependencias de terceros: lógica separada de la interfaz, red y reloj inyectables, y tests que corren sin internet.",
+      "highlights": [
+        "Swift",
+        "SwiftUI",
+        "Swift Testing",
+        "macOS"
+      ],
+      "url": "https://edderleonardo.dev/dolarbar/"
     }
   ],
   "strengths": [

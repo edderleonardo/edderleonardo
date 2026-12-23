@@ -696,6 +696,18 @@
       "description": "Cloud-based practice management platform for medical offices in Mexico: clinical records, appointment scheduling, prescription and document generation with WhatsApp delivery, and specialty-specific templates (General Medicine, Gynecology, Pediatrics).",
       "highlights": ["React", "Next.js", "FastAPI", "Docker"],
       "url": "https://sarasalud.com.mx/"
+    },
+    {
+      "name": "DolarBar",
+      "isActive": true,
+      "description": "Native macOS app that shows Banco de México's FIX exchange rate in the menu bar, with a USD/MXN converter, threshold alerts and offline mode. Built with Swift 6 and SwiftUI, no third-party dependencies: logic separated from the interface, injectable network and clock, and tests that run without internet.",
+      "highlights": [
+        "Swift",
+        "SwiftUI",
+        "Swift Testing",
+        "macOS"
+      ],
+      "url": "https://edderleonardo.dev/dolarbar/"
     }
   ],
   "strengths": [

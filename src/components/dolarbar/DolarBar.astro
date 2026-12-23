@@ -1,0 +1,323 @@
+---
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import ProductLayout from "@/layouts/ProductLayout.astro";
+import { DarkMode } from "@/components/DarkMode.jsx";
+import { getCVData } from "@/utils/i18n.js";
+import Panel from "./Panel.astro";
+import { strings as s, VERSION, DOWNLOAD_URL, DONATE_URL } from "./strings.js";
+
+const { name, email } = (await getCVData("es")).basics;
+const tokenUrl = "https://www.banxico.org.mx/SieAPIRest/service/v1/token";
+// Computed from the file being served, so the page cannot show a stale hash
+const sha256 = createHash("sha256").update(readFileSync(`public${DOWNLOAD_URL}`)).digest("hex");
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "DolarBar",
+  description: s.description,
+  operatingSystem: "macOS 15",
+  applicationCategory: "FinanceApplication",
+  softwareVersion: VERSION,
+  inLanguage: "es",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  author: { "@type": "Person", name, url: "https://edderleonardo.dev" },
+};
+// One weekday of requests, in minutes: the app's own rule (RateStore.nextDelay)
+const DAY = { start: 8 * 60, end: 20 * 60, noon: 12 * 60, published: 12 * 60 + 36, giveUp: 15 * 60 };
+const ticks: { at: number; kind: string }[] = [];
+let arrived = false;
+for (let m = DAY.start; m <= DAY.end; ) {
+  const gotIt = !arrived && m >= DAY.published;
+  arrived ||= gotIt;
+  const insisting = !arrived && m >= DAY.noon && m < DAY.giveUp;
+  ticks.push({ at: m, kind: gotIt ? "hit" : insisting ? "insist" : "" });
+  m += insisting ? 5 : 30;
+}
+const x = (m: number) => `${(((m - DAY.start) / (DAY.end - DAY.start)) * 100).toFixed(2)}%`;
+const hit = ticks.find((k) => k.kind === "hit")!.at;
+---
+
+<ProductLayout
+  lang="es"
+  title={s.title}
+  description={s.description}
+  image="/dolarbar/og.png"
+  icon="/dolarbar/icon.png"
+  path="/dolarbar/"
+  jsonLd={jsonLd}
+>
+  <a class="skip" href="#main">{s.skip}</a>
+
+  {/* The site bar doubles as the menu bar: the rate lives here and opens the panel */}
+  <header class="bar">
+    <div class="wrap bar-inner">
+      <a href={s.home} class="brand"><span class="brand-mark" aria-hidden="true"></span>{name}</a>
+      <div class="actions">
+        <button type="button" class="rate" aria-expanded="true" aria-controls="panel" title={s.toggle} aria-label={`$19.96 ▲. ${s.toggle}`}>$19.96 ▲</button>
+        <DarkMode client:load />
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="wrap hero">
+      <div class="pitch">
+        <h1>{s.headline}</h1>
+        <p class="lead">{s.lead}</p>
+        <div class="ctas">
+          <a class="btn btn-primary" href={DOWNLOAD_URL} download>
+            {s.download}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14" /></svg>
+          </a>
+          <a class="link more" href="#install">{s.install}</a>
+        </div>
+        <p class="meta">{s.meta}</p>
+      </div>
+      <div class="dock"><Panel label={s.panelLabel} /></div>
+    </section>
+
+    <section class="day">
+      <div class="wrap">
+        <h2>{s.dayTitle}</h2>
+        <p class="day-text">{s.dayText}</p>
+        <div class="chart" role="img" aria-label={s.dayAlt}>
+          <span class="mark mark-noon" style={`left:${x(DAY.noon)}`}>{s.noon}</span>
+          <div class="ticks">
+            {ticks.map((k) => <i class={k.kind} style={`left:${x(k.at)}`} />)}
+          </div>
+          <span class="mark mark-hit" style={`left:${x(hit)}`}>{s.arrives}</span>
+          <div class="hours">
+            {[8, 12, 16, 20].map((h) => <span style={`left:${x(h * 60)}`}>{h}:00</span>)}
+          </div>
+        </div>
+        <p class="day-note">{s.dayNote}</p>
+      </div>
+    </section>
+
+    <section class="wrap alerts">
+      <div class="shot">
+        <img class="on-light" src="/dolarbar/alerts-light.webp" width="520" height="200" loading="lazy" alt={s.alertsAlt} />
+        <img class="on-dark" src="/dolarbar/alerts-dark.webp" width="520" height="200" loading="lazy" alt={s.alertsAlt} />
+      </div>
+      <div>
+        <h2>{s.alertsTitle}</h2>
+        <p class="body">{s.alertsText}</p>
+      </div>
+    </section>
+
+    <section class="wrap notes">
+      <div class="split">
+        <h2>{s.notesTitle}</h2>
+        <p class="intro">{s.notesText}</p>
+      </div>
+      {s.notes.map(([term, text]) => (
+        <div class="split note">
+          <h3>{term}</h3>
+          <p>{text}</p>
+        </div>
+      ))}
+    </section>
+
+    <section id="install" class="wrap split install">
+      <h2>{s.installTitle}</h2>
+      <div>
+        <ol>
+          {s.steps.map((text, i) => (
+            <li>
+              {text}
+              {i === 2 && <a class="link" href={tokenUrl} target="_blank" rel="noopener noreferrer">{s.tokenLink}</a>}
+            </li>
+          ))}
+        </ol>
+        <p class="why">{s.why}</p>
+        <p class="hash">{s.checksum}<code>{sha256}</code></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap close">
+    <div class="close-main">
+      <h2>{s.closeTitle}</h2>
+      <p class="lead">{DONATE_URL ? s.closeDonate : s.closeNoDonate}</p>
+      <div class="ctas">
+        {DONATE_URL && (
+          <a class="btn btn-primary" href={DONATE_URL} target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9h11v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2zM16 11h2a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-2M9 13v4M12.5 13v4M5 9a3 3 0 0 1 2.6-4.5A3.5 3.5 0 0 1 14 5a2.5 2.5 0 0 1 2 4" /></svg>
+            {s.beer}
+          </a>
+        )}
+        <a class="btn btn-ghost" href={`mailto:${email}?subject=DolarBar`}>{s.write}</a>
+      </div>
+    </div>
+    <div class="base">
+      <span>{s.by} <a class="link" href={s.home}>{name}</a></span>
+      <span>{s.disclaimer}</span>
+    </div>
+  </footer>
+</ProductLayout>
+
+<script>
+  const rate = document.querySelector<HTMLButtonElement>(".rate");
+  const panel = document.getElementById("panel");
+  rate?.addEventListener("click", () => {
+    // Scrolled past the panel, the click means "show it to me", never "close it"
+    const outOfView = !!panel && panel.getBoundingClientRect().bottom < 56;
+    const open = outOfView || rate.getAttribute("aria-expanded") !== "true";
+    rate.setAttribute("aria-expanded", String(open));
+    panel?.classList.toggle("closed", !open);
+    if (!open) panel?.dispatchEvent(new Event("panelclose"));
+    if (outOfView) window.scrollTo({ top: 0 });
+  });
+</script>
+
+<style>
+  /* One hue, taken from the app's own "up" badge, split by role:
+     --green       the action, and the field in light mode
+     --green-ink   green that has to be read or seen on the page ground
+     --green-soft  the open state of the rate, same recipe as the app's badge
+     --field-*     the full-width band; dark mode gets its own deep version */
+  :global(html:root) {
+    --dock: 320px;
+    --green: #34c759;
+    --green-ink: oklch(0.45 0.115 149);
+    --green-soft: oklch(0.92 0.06 149);
+    --field: var(--green);
+    --field-ink: oklch(0.19 0.035 152);
+    --field-quiet: oklch(0.42 0.1 150);
+    --field-peak: var(--field-ink);
+    --amber: var(--green); /* shared button, link and selection styles read this */
+  }
+
+  :global(html.dark) {
+    --green-ink: oklch(0.8 0.17 149);
+    --green-soft: oklch(0.31 0.065 151);
+    --field: oklch(0.29 0.062 152);
+    --field-ink: oklch(0.95 0.025 150);
+    --field-quiet: oklch(0.6 0.075 151);
+    --field-peak: var(--green);
+  }
+
+  :global(html:root) :focus-visible { outline-color: var(--green-ink); }
+
+  .wrap { width: min(1120px, 100% - 48px); margin-inline: auto; }
+
+  .skip {
+    position: absolute; left: 16px; top: -48px; z-index: 100;
+    padding: 8px 14px; border-radius: 999px;
+    background: var(--amber); color: #0c0d10; font-weight: 550;
+  }
+  .skip:focus { top: 12px; }
+
+  :global(html:not(.dark)) .on-dark,
+  :global(html.dark) .on-light { display: none; }
+
+  h2 {
+    font-size: clamp(1.875rem, 1.3rem + 2.2vw, 3rem);
+    font-weight: 600; line-height: 1.06; letter-spacing: -0.035em;
+  }
+  h3 { font-size: 1.375rem; font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; }
+  p { text-wrap: wrap; }
+  .body { margin-top: 14px; color: var(--text-2); }
+
+  /* ---------- Bar ---------- */
+  .bar {
+    position: sticky; top: 0; z-index: 50;
+    background: var(--bg); border-bottom: 1px solid var(--line);
+  }
+  .bar-inner { height: 56px; display: flex; align-items: center; justify-content: space-between; }
+  .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: -0.02em; }
+  .brand-mark { width: 10px; height: 10px; border-radius: 3px; background: #f8b84b; }
+  .actions { display: flex; align-items: center; gap: 8px; width: var(--dock); }
+  .rate {
+    height: 40px; padding: 0 12px; margin-right: auto;
+    border: 0; border-radius: 8px; background: transparent; color: var(--text);
+    font: 550 0.9375rem/1 var(--font-sans); font-variant-numeric: tabular-nums;
+    white-space: nowrap; cursor: pointer; transition: background-color 0.2s;
+  }
+  .rate:hover { background: var(--surface-2); }
+  .rate[aria-expanded="true"] { background: var(--green-soft); color: var(--green-ink); }
+
+  .btn-primary { box-shadow: none; }
+  .btn-primary:hover { background: color-mix(in srgb, var(--amber) 85%, white); }
+
+  /* ---------- Hero ---------- */
+  .hero { position: relative; min-height: min(680px, calc(100vh - 56px)); display: flex; align-items: flex-end; padding-block: 72px 80px; }
+  .pitch { max-width: 660px; }
+  h1 { font-size: clamp(3.25rem, 1.6rem + 6.4vw, 6rem); font-weight: 620; line-height: 0.96; letter-spacing: -0.04em; }
+  .lead { margin-top: 24px; color: var(--text-2); font-size: 1.1875rem; }
+  .ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 28px; }
+  .more { padding-block: 10px; text-decoration-color: var(--text-3); }
+  .meta { margin-top: 24px; color: var(--text-3); font-size: 0.875rem; }
+
+  /* As in macOS, the panel starts exactly where the menu bar item starts */
+  .dock { position: absolute; top: 5px; right: 0; width: var(--dock); }
+
+  /* ---------- One day of requests ---------- */
+
+  .day { background: var(--field); color: var(--field-ink); padding-block: 88px 72px; }
+  .day h2 { max-width: 17ch; font-size: clamp(2.25rem, 1.4rem + 3.4vw, 4rem); letter-spacing: -0.04em; line-height: 1; }
+  .day-text { margin-top: 20px; max-width: 720px; font-size: 1.1875rem; }
+  .chart { position: relative; margin-top: 64px; }
+  .ticks { position: relative; height: 132px; }
+  .ticks i { position: absolute; bottom: 0; width: 2px; height: 44%; margin-left: -1px; background: var(--field-quiet); }
+  .ticks .insist { height: 72%; background: var(--field-peak); }
+  .ticks .hit { width: 4px; margin-left: -2px; height: 100%; background: var(--field-peak); }
+  .mark { position: absolute; font-weight: 600; font-size: 0.9375rem; line-height: 1.2; }
+  .mark-noon { top: 6px; translate: calc(-100% - 12px) 0; text-align: right; }
+  .mark-hit { top: 6px; margin-left: 14px; }
+  .hours { position: relative; height: 24px; margin-top: 10px; border-top: 2px solid var(--field-ink); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+  .hours span { position: absolute; top: 8px; translate: -50% 0; }
+  .hours span:first-child { translate: 0 0; }
+  .hours span:last-child { translate: -100% 0; }
+  .day-note { margin-top: 28px; font-size: 0.875rem; }
+
+  /* ---------- Alerts ---------- */
+  .alerts { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 56px; align-items: end; padding-block: 112px 40px; }
+  .shot img { width: 100%; height: auto; border-radius: 14px; box-shadow: 0 0 0 1px var(--line-strong), 0 28px 60px -24px rgb(0 0 0 / 0.3); }
+
+  /* ---------- Notes ---------- */
+  .notes { padding-block: 104px 96px; }
+  .split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 24px 56px; }
+  .intro { font-size: 1.125rem; color: var(--text-2); }
+  .note { margin-top: 40px; color: var(--text-2); font-size: 1.125rem; }
+  .note h3 { color: var(--text); }
+
+  /* ---------- Install ---------- */
+  .install { padding-block: 72px; border-top: 1px solid var(--line-strong); }
+  ol { margin: 0; padding-left: 1.4em; list-style: decimal; display: grid; gap: 16px; font-size: 1.125rem; }
+  li::marker { font-weight: 650; color: var(--green-ink); }
+  ol .link { white-space: nowrap; }
+  .why { margin-top: 32px; font-size: 1.125rem; color: var(--text-2); }
+  .hash { margin-top: 20px; font-size: 0.8125rem; color: var(--text-3); }
+  .hash code { display: block; margin-top: 2px; font-family: var(--font-mono); font-size: 0.75rem; overflow-wrap: anywhere; }
+
+  /* ---------- Close ---------- */
+  .close { border-top: 1px solid var(--line-strong); }
+  .close-main { padding-block: 72px 80px; }
+  .close .lead { margin-top: 12px; }
+  .base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-block: 0 32px; color: var(--text-3); font-size: 0.875rem; }
+
+  @media (width <= 960px) {
+    .hero { display: block; min-height: 0; padding-block: 48px 64px; }
+    .actions { width: auto; }
+    .rate { margin-right: 8px; }
+    /* Room for the open converter, so opening it does not push the page */
+    .dock { position: static; width: min(340px, 100%); min-height: 330px; margin-top: 48px; }
+    .alerts, .split { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+    .note { gap: 8px; margin-top: 32px; }
+    .alerts { padding-block: 72px 24px; }
+    .notes { padding-block: 72px; }
+  }
+
+  @media (width <= 600px) {
+    .wrap { width: calc(100% - 32px); }
+    .actions { gap: 4px; }
+    .rate { margin-right: 2px; padding: 0 9px; }
+    .day { padding-block: 64px 56px; }
+    .ticks i { width: 1px; margin-left: 0; }
+    .ticks .hit { width: 3px; margin-left: -1px; }
+    .mark { font-size: 0.8125rem; max-width: 12ch; }
+  }
+</style>

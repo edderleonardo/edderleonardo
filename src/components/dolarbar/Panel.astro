@@ -1,0 +1,396 @@
+---
+// The app's menu bar panel, rebuilt in HTML so the converter can open, close and work.
+// Rate: Banxico FIX of December 22, 2026. The panel text is in Spanish because the app is.
+interface Props {
+  label: string;
+}
+const { label } = Astro.props;
+const RATE = 19.964;
+---
+
+<div id="panel" class="panel" role="group" aria-label={label} lang="es" data-rate={RATE}>
+  <div class="sheet">
+    <p class="when">USD/MXN · FIX del mar 22 dic</p>
+    <p class="price">$19.96 <span class="badge">▲ 0.09%</span></p>
+    <p class="versus">+$0.02 vs. FIX anterior $19.95</p>
+
+    <button type="button" class="convert" aria-expanded="false" aria-controls="converter">
+      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M21 8H4m0 0 4-4M4 8l4 4M3 16h17m0 0-4-4m4 4-4 4" /></svg>
+      Convertir
+      <svg viewBox="0 0 24 24" class="icon chevron" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+    </button>
+
+    <div id="converter" class="fold" inert>
+      <div class="fold-inner">
+        <div class="card">
+          <label class="line">
+            <input type="text" inputmode="decimal" autocomplete="off" placeholder="0" maxlength="14" aria-label="Cantidad" />
+            <span class="code" data-from>USD</span>
+          </label>
+          <div class="seam">
+            <button type="button" class="swap" aria-label="Invertir la conversión">
+              <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M8 20V4m0 0L4 8m4-4 4 4M16 4v16m0 0 4-4m-4 4-4-4" /></svg>
+            </button>
+          </div>
+          <div class="line">
+            <output aria-live="polite">—</output>
+            <span class="code" data-to>MXN</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="foot">
+      <span>Actualizado 12:36 pm</span>
+      <span class="tools" aria-hidden="true">
+        <svg viewBox="0 0 24 24" class="icon"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 3v5h-5" /></svg>
+        <svg viewBox="0 0 24 24" class="icon"><circle cx="12" cy="12" r="3" /><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" /></svg>
+        <svg viewBox="0 0 24 24" class="icon"><path d="M12 3v9M6.6 6.6a8 8 0 1 0 10.8 0" /></svg>
+      </span>
+    </div>
+  </div>
+</div>
+
+<script>
+  const panel = document.querySelector<HTMLElement>("#panel")!;
+  const toggle = panel.querySelector<HTMLButtonElement>(".convert")!;
+  const fold = panel.querySelector<HTMLElement>("#converter")!;
+  const input = panel.querySelector("input")!;
+  const output = panel.querySelector("output")!;
+  const from = panel.querySelector("[data-from]")!;
+  const to = panel.querySelector("[data-to]")!;
+  const rate = Number(panel.dataset.rate);
+  const money = new Intl.NumberFormat("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  let fromMXN = false;
+
+  // Same reading rules as the app (Quote.parseAmount): comma groups thousands
+  const parse = (text: string) => {
+    const t = text.replace(/[\s$]/g, "");
+    if (!/\d/.test(t)) return null;
+    if (/^[1-9]\d{0,2}(,\d{3})+(\.\d*)?$/.test(t)) return Number(t.replace(/,/g, ""));
+    if (/^\d{1,3}(\.\d{3})+,\d*$/.test(t)) return Number(t.replace(/\./g, "").replace(",", "."));
+    if (/^\d*[.,]?\d*$/.test(t)) return Number(t.replace(",", "."));
+    return null;
+  };
+
+  const render = () => {
+    const amount = parse(input.value);
+    output.textContent = amount === null ? "—" : money.format(fromMXN ? amount / rate : amount * rate);
+    from.textContent = fromMXN ? "MXN" : "USD";
+    to.textContent = fromMXN ? "USD" : "MXN";
+  };
+
+  const clear = () => {
+    input.value = "";
+    render();
+  };
+
+  // As in the app, folding the converter discards the amount (the direction is kept).
+  // It is cleared once folded, so the number does not vanish while still visible.
+  let clearing = 0;
+  const setOpen = (open: boolean) => {
+    toggle.setAttribute("aria-expanded", String(open));
+    fold.inert = !open;
+    clearTimeout(clearing);
+    if (open) clear();
+    else clearing = window.setTimeout(clear, 380);
+  };
+
+  // Plays once on arrival: opens and types an amount. Any touch hands control over.
+  let demo: number[] = [];
+  const endDemo = () => {
+    demo.forEach(clearTimeout);
+    demo = [];
+  };
+  ["pointerdown", "keydown", "focusin"].forEach((type) => panel.addEventListener(type, endDemo));
+
+  toggle.addEventListener("click", () => {
+    const open = toggle.getAttribute("aria-expanded") !== "true";
+    setOpen(open);
+    if (open && matchMedia("(pointer: fine)").matches) input.focus({ preventScroll: true });
+  });
+  input.addEventListener("input", render);
+  // Closing the whole panel folds the converter too, so it always reopens clean
+  panel.addEventListener("panelclose", () => {
+    endDemo();
+    setOpen(false);
+  });
+  panel.querySelector(".swap")!.addEventListener("click", () => {
+    fromMXN = !fromMXN;
+    panel.classList.toggle("swapped", fromMXN);
+    render();
+  });
+
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    setOpen(true);
+    input.value = "1,500";
+    render();
+  } else {
+    demo.push(window.setTimeout(() => setOpen(true), 900));
+    ["1", "15", "150", "1,500"].forEach((text, i) => {
+      demo.push(
+        window.setTimeout(() => {
+          input.value = text;
+          render();
+        }, 1500 + i * 170),
+      );
+    });
+  }
+</script>
+
+<style>
+  .panel {
+    --sheet: #ffffff;
+    --p-text: #1d1d1f;
+    --p-2: #6e6e73;
+    --p-line: rgb(0 0 0 / 0.12);
+    --p-card: rgb(0 0 0 / 0.045);
+    --p-up: #1b7a37;
+    --p-up-bg: #e6f6ea;
+    --p-blue: #007aff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    transition: opacity 0.18s, transform 0.28s var(--ease-out), visibility 0.28s;
+    transform-origin: 44px 0;
+  }
+
+  :global(html.dark) .panel {
+    --sheet: #1e1e20;
+    --p-text: #f2f2f4;
+    --p-2: #a1a1a8;
+    --p-line: rgb(255 255 255 / 0.16);
+    --p-card: rgb(255 255 255 / 0.06);
+    --p-up: #4cd971;
+    --p-up-bg: #1d3a26;
+    --p-blue: #0a84ff;
+  }
+
+  .panel:global(.closed) {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px) scale(0.96);
+  }
+
+  .sheet {
+    padding: 18px;
+    border-radius: 20px;
+    background: var(--sheet);
+    color: var(--p-text);
+    box-shadow: 0 0 0 1px var(--p-line), 0 24px 56px -18px rgb(0 0 0 / 0.35);
+  }
+
+  .when {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--p-2);
+    line-height: 1.4;
+  }
+
+  .price {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-top: 4px;
+    font-family: ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif;
+    font-size: 36px;
+    font-weight: 600;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .badge {
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--p-up-bg);
+    color: var(--p-up);
+    font-size: 13px;
+    line-height: 1.3;
+  }
+
+  .versus {
+    margin-top: 4px;
+    font-size: 13px;
+    color: var(--p-2);
+  }
+
+  .icon {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .convert {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    width: calc(100% + 16px);
+    margin: 10px -8px 0;
+    padding: 8px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--p-2);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s;
+  }
+
+  .convert:hover {
+    background: var(--p-card);
+    color: var(--p-text);
+  }
+
+  .chevron {
+    margin-left: auto;
+    transition: rotate 0.38s var(--ease-out);
+  }
+
+  .convert[aria-expanded="true"] .chevron {
+    rotate: 90deg;
+  }
+
+  /* 0fr to 1fr animates to the content's own height, both ways */
+  .fold {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows 0.38s var(--ease-out), opacity 0.22s;
+  }
+
+  .convert[aria-expanded="true"] + .fold {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+
+  .fold-inner {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .card {
+    margin: 6px 1px 1px;
+    border-radius: 14px;
+    background: var(--p-card);
+    box-shadow: 0 0 0 1px var(--p-line);
+  }
+
+  .card:focus-within {
+    box-shadow: 0 0 0 1px var(--p-blue);
+  }
+
+  .line {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 14px;
+  }
+
+  input,
+  output {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-family: ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif;
+    font-size: 22px;
+    font-weight: 500;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+    caret-color: var(--p-blue);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* The whole card shows focus */
+  .panel input:focus-visible {
+    outline: none;
+  }
+
+  input::placeholder {
+    color: var(--p-2);
+  }
+
+  .code {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--p-2);
+  }
+
+  .seam {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 26px;
+  }
+
+  .seam::before {
+    content: "";
+    position: absolute;
+    inset: 50% 14px auto;
+    border-top: 1px solid var(--p-line);
+  }
+
+  .swap {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--p-blue);
+    color: #fff;
+    cursor: pointer;
+    transition: rotate 0.38s var(--ease-out);
+  }
+
+  .swap::after {
+    content: "";
+    position: absolute;
+    inset: -8px;
+  }
+
+  .swap .icon {
+    width: 14px;
+    height: 14px;
+    stroke-width: 2.6;
+  }
+
+  .panel:global(.swapped) .swap {
+    rotate: 180deg;
+  }
+
+  .foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 14px;
+    font-size: 12px;
+    color: var(--p-2);
+  }
+
+  .tools {
+    display: flex;
+    gap: 18px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .panel,
+    .fold,
+    .chevron,
+    .swap {
+      transition: none;
+    }
+  }
+</style>
