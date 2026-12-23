@@ -1,6 +1,7 @@
 ---
 // The app's menu bar panel, rebuilt in HTML so the converter can open, close and work.
-// Rate: Banxico FIX of December 22, 2026. The panel text is in Spanish because the app is.
+// Rate: built with the FIX of December 22, 2026 and replaced on load by /api/fix
+// (netlify/functions/fix.mjs); if that fails, the dated value below stays. The panel text is in Spanish because the app is.
 interface Props {
   label: string;
 }
@@ -11,7 +12,7 @@ const RATE = 19.964;
 <div id="panel" class="panel" role="group" aria-label={label} lang="es" data-rate={RATE}>
   <div class="sheet">
     <p class="when">USD/MXN · FIX del mar 22 dic</p>
-    <p class="price">$19.96 <span class="badge">▲ 0.09%</span></p>
+    <p class="price"><span data-price>$19.96</span> <span class="badge">▲ 0.09%</span></p>
     <p class="versus">+$0.02 vs. FIX anterior $19.95</p>
 
     <button type="button" class="convert" aria-expanded="false" aria-controls="converter">
@@ -41,7 +42,7 @@ const RATE = 19.964;
     </div>
 
     <div class="foot">
-      <span>Actualizado 12:36 pm</span>
+      <span data-checked>Actualizado 12:36 pm</span>
       <span class="tools" aria-hidden="true">
         <svg viewBox="0 0 24 24" class="icon"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 3v5h-5" /></svg>
         <svg viewBox="0 0 24 24" class="icon"><circle cx="12" cy="12" r="3" /><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" /></svg>
@@ -59,7 +60,7 @@ const RATE = 19.964;
   const output = panel.querySelector("output")!;
   const from = panel.querySelector("[data-from]")!;
   const to = panel.querySelector("[data-to]")!;
-  const rate = Number(panel.dataset.rate);
+  let rate = Number(panel.dataset.rate);
   const money = new Intl.NumberFormat("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   let fromMXN = false;
 
@@ -95,6 +96,40 @@ const RATE = 19.964;
     if (open) clear();
     else clearing = window.setTimeout(clear, 380);
   };
+
+  // Texts follow the app's own rules (Quote.swift, RateStore.swift, MenuPanel.swift)
+  const showLatest = async () => {
+    const res = await fetch("/api/fix", { signal: AbortSignal.timeout(10000) });
+    if (!res.ok) return;
+    const { value, previous, date, checkedAt } = await res.json();
+    if (!(value > 0 && previous > 0)) return;
+    const diff = value - previous;
+    const arrow = diff > 0 ? "▲" : diff < 0 ? "▼" : "▬";
+    const put = (selector: string, text: string) => (panel.querySelector(selector)!.textContent = text);
+    const mx = (options: Intl.DateTimeFormatOptions, when: Date) =>
+      new Intl.DateTimeFormat("es-MX", { timeZone: "America/Mexico_City", ...options }).format(when).replace(/\./g, "");
+    // Noon UTC is the same calendar day in Mexico City
+    const fixDay = new Date(`${date}T12:00:00Z`);
+    const time = mx({ hour: "numeric", minute: "2-digit", hour12: true }, new Date(checkedAt));
+
+    rate = value;
+    put(".when", `USD/MXN · FIX del ${mx({ weekday: "short" }, fixDay)} ${mx({ day: "numeric" }, fixDay)} ${mx({ month: "short" }, fixDay)}`);
+    put("[data-price]", `$${value.toFixed(2)}`);
+    put(".badge", `${arrow} ${Math.abs((diff / previous) * 100).toFixed(2)}%`);
+    put(".versus", `${diff < 0 ? "-" : "+"}$${Math.abs(diff).toFixed(2)} vs. FIX anterior $${previous.toFixed(2)}`);
+    put("[data-checked]", `Actualizado ${time.replace(/([ap])\s+m/, "$1m")}`);
+    panel.classList.toggle("down", diff < 0);
+    panel.classList.toggle("flat", diff === 0);
+
+    const bar = document.querySelector(".rate")!;
+    const before = bar.textContent!;
+    const after = `$${value.toFixed(2)} ${arrow}`;
+    bar.textContent = after;
+    bar.setAttribute("aria-label", bar.getAttribute("aria-label")!.replace(before, () => after));
+    render();
+  };
+  // Offline, or no token configured: the built-in rate stays, with its own date
+  showLatest().catch(() => {});
 
   // Plays once on arrival: opens and types an amount. Any touch hands control over.
   let demo: number[] = [];
@@ -147,6 +182,8 @@ const RATE = 19.964;
     --p-card: rgb(0 0 0 / 0.045);
     --p-up: #1b7a37;
     --p-up-bg: #e6f6ea;
+    --p-down: #b3261e;
+    --p-down-bg: #fdeceb;
     --p-blue: #007aff;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
     transition: opacity 0.18s, transform 0.28s var(--ease-out), visibility 0.28s;
@@ -161,6 +198,8 @@ const RATE = 19.964;
     --p-card: rgb(255 255 255 / 0.06);
     --p-up: #4cd971;
     --p-up-bg: #1d3a26;
+    --p-down: #ff7b72;
+    --p-down-bg: #44201f;
     --p-blue: #0a84ff;
   }
 
@@ -206,6 +245,16 @@ const RATE = 19.964;
     color: var(--p-up);
     font-size: 13px;
     line-height: 1.3;
+  }
+
+  .panel:global(.down) .badge {
+    background: var(--p-down-bg);
+    color: var(--p-down);
+  }
+
+  .panel:global(.flat) .badge {
+    background: var(--p-card);
+    color: var(--p-2);
   }
 
   .versus {

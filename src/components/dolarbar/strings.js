@@ -17,7 +17,7 @@ export const strings = {
   download: "Descargar para Mac",
   install: "Cómo instalarla",
   meta: `Gratis. Versión ${VERSION}, para macOS 15 o posterior, Intel y Apple Silicon.`,
-  panelLabel: "Demostración del panel de DolarBar, con el FIX del 22 de diciembre de 2026",
+  panelLabel: "Demostración del panel de DolarBar",
   dayTitle: "El FIX sale una vez al día. DolarBar sabe a qué hora.",
   dayText: "Cada línea es una consulta. El resto del día pregunta cada 30 minutos; desde las 12:00 lo hace cada\u00a05, hasta que Banxico publica o dan las 15:00.",
   dayAlt: "Consultas de 8:00 a 20:00: cada 30 minutos, y cada 5 minutos desde las 12:00 hasta que llega el FIX",
