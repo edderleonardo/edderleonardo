@@ -3,6 +3,7 @@ export const DOWNLOAD_URL = `/dolarbar/DolarBar-${VERSION}.zip`;
 
 // Tip page, e.g. "https://buymeacoffee.com/usuario". While empty, the beer button is not rendered.
 export const DONATE_URL = "";
+export const REPO_URL = "https://github.com/edderleonardo/DolarBar";
 export const CONTACT_EMAIL = "hola@edderleonardo.dev";
 
 export const strings = {
@@ -28,6 +29,7 @@ export const strings = {
   alertsAlt: "Ajustes de alertas: avisar si el FIX está por arriba de $20.00 o por abajo de $19.50",
   notesTitle: "Cómo está hecha",
   notesText: "Es una app nativa en Swift 6 y SwiftUI, sin librerías de terceros. La lógica está separada de la interfaz y la cubren 54 tests que corren sin internet.",
+  code: "Ver el código",
   notes: [
     ["Dinero exacto", "Los importes usan decimales, no punto flotante, para que los centavos cuadren."],
     ["Hora de CDMX", "La fecha del FIX es la correcta aunque tu Mac esté en otra zona horaria."],
