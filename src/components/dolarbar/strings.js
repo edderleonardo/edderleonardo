@@ -22,6 +22,7 @@ export const strings = {
   meta: `Versión ${VERSION}, para macOS 15 o posterior, Intel y Apple Silicon.`,
   panelLabel: "Demostración del panel de DolarBar",
   dayTitle: "El FIX sale una vez al día. DolarBar sabe a qué hora.",
+  fixText: "El FIX es el tipo de cambio oficial de Banxico y sale cada día hábil hacia las 12:00. Mientras no salga el nuevo, ves el último publicado, con su fecha.",
   dayText: "Cada línea es una consulta. El resto del día pregunta cada 30 minutos; desde las 12:00 lo hace cada\u00a05, hasta que Banxico publica o dan las 15:00.",
   dayAlt: "Consultas de 8:00 a 20:00: cada 30 minutos, y cada 5 minutos desde las 12:00 hasta que llega el FIX",
   noon: "12:00, empieza a insistir",

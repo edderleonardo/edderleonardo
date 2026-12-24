@@ -14,6 +14,7 @@ const RATE = 19.964;
     <p class="when">USD/MXN · FIX del mar 22 dic</p>
     <p class="price"><span data-price>$19.96</span> <span class="badge">▲ 0.09%</span></p>
     <p class="versus">+$0.02 vs. FIX anterior $19.95</p>
+    <p class="pending" hidden></p>
 
     <button type="button" class="convert" aria-expanded="false" aria-controls="converter">
       <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M21 8H4m0 0 4-4M4 8l4 4M3 16h17m0 0-4-4m4 4-4 4" /></svg>
@@ -97,6 +98,19 @@ const RATE = 19.964;
     else clearing = window.setTimeout(clear, 380);
   };
 
+  // Why the FIX shown is not today's, as in the app (RateStore.fixDateNote); "" when it is
+  const pendingNote = (date: string, checkedAt: string) => {
+    // "2026-12-24 09:34" in Mexico City; compares as text
+    const local = (when: Date) =>
+      new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Mexico_City", dateStyle: "short", timeStyle: "short" }).format(when);
+    const today = local(new Date()).slice(0, 10);
+    if (date >= today) return "";
+    if ([0, 6].includes(new Date(`${today}T12:00:00Z`).getUTCDay())) return "Fin de semana: el próximo FIX sale el lunes.";
+    // The answer may be cached: only one checked after noon can say that Banxico is late
+    if (local(new Date(checkedAt)) < `${today} 12:00`) return "El FIX de hoy sale hacia las 12:00, hora de CDMX.";
+    return "Banxico aún no publica el FIX de hoy (¿día inhábil?).";
+  };
+
   // Texts follow the app's own rules (Quote.swift, RateStore.swift, MenuPanel.swift)
   const showLatest = async () => {
     const res = await fetch("/api/fix", { signal: AbortSignal.timeout(10000) });
@@ -117,6 +131,9 @@ const RATE = 19.964;
     put("[data-price]", `$${value.toFixed(2)}`);
     put(".badge", `${arrow} ${Math.abs((diff / previous) * 100).toFixed(2)}%`);
     put(".versus", `${diff < 0 ? "-" : "+"}$${Math.abs(diff).toFixed(2)} vs. FIX anterior $${previous.toFixed(2)}`);
+    const note = pendingNote(date, checkedAt);
+    put(".pending", note);
+    panel.querySelector<HTMLElement>(".pending")!.hidden = !note;
     put("[data-checked]", `Actualizado ${time.replace(/([ap])\s+m/, "$1m")}`);
     panel.classList.toggle("down", diff < 0);
     panel.classList.toggle("flat", diff === 0);
@@ -260,6 +277,12 @@ const RATE = 19.964;
   .versus {
     margin-top: 4px;
     font-size: 13px;
+    color: var(--p-2);
+  }
+
+  .pending {
+    margin-top: 4px;
+    font-size: 12px;
     color: var(--p-2);
   }
 
