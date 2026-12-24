@@ -109,8 +109,8 @@ const hit = ticks.find((k) => k.kind === "hit")!.at;
 
     <section class="wrap alerts">
       <div class="shot">
-        <img class="on-light" src="/dolarbar/alerts-light.webp" width="520" height="200" loading="lazy" alt={s.alertsAlt} />
-        <img class="on-dark" src="/dolarbar/alerts-dark.webp" width="520" height="200" loading="lazy" alt={s.alertsAlt} />
+        <img class="on-light" src="/dolarbar/alerts-light.webp" width="520" height="200" alt={s.alertsAlt} />
+        <img class="on-dark" src="/dolarbar/alerts-dark.webp" width="520" height="200" alt={s.alertsAlt} />
       </div>
       <div>
         <h2>{s.alertsTitle}</h2>
@@ -337,6 +337,9 @@ const hit = ticks.find((k) => k.kind === "hit")!.at;
     .wrap { width: calc(100% - 32px); }
     .actions { gap: 4px; }
     .rate { margin-right: 2px; padding: 0 9px; }
+    .dock { width: 100%; margin-top: 40px; }
+    .meta { text-wrap: balance; }
+    .marker { display: table; margin-bottom: 8px; }
     .day { padding-block: 64px 56px; }
     .ticks i { width: 1px; margin-left: 0; }
     .ticks .hit { width: 3px; margin-left: -1px; }
