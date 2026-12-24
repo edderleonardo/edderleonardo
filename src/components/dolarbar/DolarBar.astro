@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import ProductLayout from "@/layouts/ProductLayout.astro";
 import { DarkMode } from "@/components/DarkMode.jsx";
 import { getCVData } from "@/utils/i18n.js";
+import Marker from "./Marker.astro";
 import Panel from "./Panel.astro";
 import { strings as s, VERSION, DOWNLOAD_URL, LOCAL_ZIP, DONATE_URL, REPO_URL, CONTACT_EMAIL } from "./strings.js";
 
@@ -74,15 +75,7 @@ const hit = ticks.find((k) => k.kind === "hit")!.at;
           <a class="link more" href="#install">{s.install}</a>
         </div>
         <p class="meta">
-          <strong class="marker">
-            {/* Three passes of a highlighter: uneven ends, darker where they overlap */}
-            <svg viewBox="0 0 120 56" preserveAspectRatio="none" aria-hidden="true">
-              <path d="M9 8.5 38 6.6 71 5 108 2.2 109.4 9 108.6 13 110.6 20.4 76 22.6 41 24.4 10.8 27 9.4 20 10.6 15.4Z" />
-              <path d="M1.4 22.4 33 21 70 18.2 117 16.4 118.8 23.6 117.6 28.2 119.4 35.8 82 37 40 39.6 3.4 41.4 2 34.8 3.2 29.4Z" />
-              <path d="M6.6 37.4 44 35 79 34.2 112 31.4 111 38 112.8 43.4 111.8 50 74 51.2 39 53.8 8 54.6 8.6 48.2 6.8 43.6Z" />
-            </svg>
-            {s.free}
-          </strong>
+          <Marker>{s.free}</Marker>
           {s.meta}
         </p>
       </div>
@@ -151,7 +144,7 @@ const hit = ticks.find((k) => k.kind === "hit")!.at;
   <footer class="wrap close">
     <div class="close-main">
       <h2>{s.closeTitle}</h2>
-      <p class="lead">{DONATE_URL ? s.closeDonate : s.closeNoDonate}</p>
+      <p class="lead"><Marker>{s.closeFree}</Marker> {DONATE_URL ? s.closeDonate : s.closeNoDonate}</p>
       <div class="ctas">
         {DONATE_URL && (
           <a class="btn btn-primary" href={DONATE_URL} target="_blank" rel="noopener noreferrer">
@@ -263,15 +256,10 @@ const hit = ticks.find((k) => k.kind === "hit")!.at;
   .ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 28px; }
   .more { padding-block: 10px; text-decoration-color: var(--text-3); }
   .meta { margin-top: 28px; color: var(--text-3); font-size: 0.875rem; }
-  .marker {
-    position: relative; isolation: isolate; display: inline-block; margin-right: 12px;
-    color: var(--text); font-size: 1rem; font-weight: 700;
-  }
-  /* The ink spills past the word; the word itself stays on the column edge */
-  .marker svg {
-    position: absolute; z-index: -1; inset: -3px -9px -4px; width: calc(100% + 18px); height: calc(100% + 7px);
-    fill: var(--green); fill-opacity: var(--ink-pass);
-  }
+  /* Flipped, so the two marks are not the same drawing */
+  .close :global(.marker) { margin-right: 10px; }
+  .close :global(.marker svg) { scale: 1 -1; }
+  .meta :global(.marker) { margin-right: 12px; font-size: 1rem; }
 
   /* As in macOS, the panel starts exactly where the menu bar item starts */
   .dock { position: absolute; top: 5px; right: 0; width: var(--dock); }
@@ -339,7 +327,7 @@ const hit = ticks.find((k) => k.kind === "hit")!.at;
     .rate { margin-right: 2px; padding: 0 9px; }
     .dock { width: 100%; margin-top: 40px; }
     .meta { text-wrap: balance; }
-    .marker { display: table; margin-bottom: 8px; }
+    .meta :global(.marker) { display: table; margin-bottom: 8px; }
     .day { padding-block: 64px 56px; }
     .ticks i { width: 1px; margin-left: 0; }
     .ticks .hit { width: 3px; margin-left: -1px; }
